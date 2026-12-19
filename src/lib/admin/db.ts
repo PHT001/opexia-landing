@@ -103,6 +103,26 @@ export type ContentDraft = {
   lastPreview: null | { url: string; deploymentId: string; createdAt: string; fields: number };
 };
 
+export type ExpenseFrequency = "mensuel" | "annuel" | "ponctuel";
+export type ExpenseCategory = "hebergement" | "domaine" | "email" | "logiciel" | "paiement" | "marketing" | "autre";
+export type Expense = {
+  id: string;
+  label: string;
+  category: ExpenseCategory;
+  amountCents: number; // TTC, dans la devise indiquée
+  currency: "EUR" | "USD";
+  frequency: ExpenseFrequency;
+  day: number; // 1-31 (ramené au dernier jour des mois plus courts)
+  month: number; // 1-12, pour « annuel »
+  date: string; // AAAA-MM-JJ, pour « ponctuel »
+  startDate: string; // première échéance (récurrent)
+  endDate: string; // "" = sans fin
+  source: string; // preuve (facture, relevé…)
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type AuditEntry = { at: string; kind: string; detail: string };
 
 export type Issuer = {
@@ -129,6 +149,7 @@ export type Db = {
   clients: Client[];
   invoices: Invoice[];
   subscriptions: Subscription[];
+  expenses: Expense[];
   tasks: Task[];
   requests: InboundRequest[];
   domains: Record<string, DomainInfo>;
@@ -146,6 +167,7 @@ export function emptyDb(): Db {
     clients: [],
     invoices: [],
     subscriptions: [],
+    expenses: [],
     tasks: [],
     requests: [],
     domains: {},

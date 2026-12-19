@@ -122,6 +122,7 @@ export function SiteCard({ site, status, index }: { site: ClientSite; status: Si
             alt={`Logo ${site.name}`}
             width={48}
             height={48}
+            unoptimized
             className={site.slug === "cedim" ? "h-auto w-10 object-contain" : "h-12 w-12 object-cover"}
           />
         </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  CalendarDays,
   CheckSquare,
   FileText,
   Globe2,
@@ -21,7 +22,8 @@ const GROUPS = [
   {
     label: "Pilotage",
     items: [
-      { href: "/admin", label: "Vue d'ensemble", icon: LayoutDashboard },
+      { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard },
+      { href: "/admin/calendrier", label: "Calendrier", icon: CalendarDays },
       { href: "/admin/taches", label: "Tâches & interventions", icon: CheckSquare },
       { href: "/admin/demandes", label: "Demandes reçues", icon: Inbox },
     ],
