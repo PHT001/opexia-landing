@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // envoi de photos depuis l'admin (4 Mo max, contrôlé côté serveur)
+    serverActions: { bodySizeLimit: "5mb" },
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "i.pravatar.cc" },

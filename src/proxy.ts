@@ -87,6 +87,7 @@ export async function proxy(request: NextRequest) {
     const isWebhook =
       pathname === "/api/send-guide" ||
       pathname === "/api/cal-webhook" ||
+      pathname === "/api/stats/collect" ||
       pathname.startsWith("/api/bank/");
 
     // CSRF: validate Origin on all POST requests except webhooks

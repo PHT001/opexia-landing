@@ -192,3 +192,31 @@ export async function checkSite(site: ClientSite): Promise<SiteStatus> {
 export async function checkAll(sites: ClientSite[]): Promise<SiteStatus[]> {
   return Promise.all(sites.map(checkSite));
 }
+
+/* ───── Authentification des e-mails (lecture DNS seule) ───── */
+
+export type MailAuthData = { spf: string | null; dmarc: string | null; dmarcPolicy: string | null };
+
+async function txt(name: string): Promise<string[]> {
+  try {
+    const rec = await Promise.race([
+      dns.resolveTxt(name),
+      new Promise<never>((_, rej) => setTimeout(() => rej(new Error("délai DNS dépassé")), TIMEOUT)),
+    ]);
+    return rec.map((r) => r.join(""));
+  } catch (e) {
+    const code = (e as { code?: string }).code;
+    if (code === "ENODATA" || code === "ENOTFOUND") return [];
+    throw e;
+  }
+}
+
+export async function checkMailAuth(domain: string): Promise<Check<MailAuthData>> {
+  return wrap(async () => {
+    const [root, dm] = await Promise.all([txt(domain), txt(`_dmarc.${domain}`)]);
+    const spf = root.find((r) => r.toLowerCase().startsWith("v=spf1")) ?? null;
+    const dmarc = dm.find((r) => r.toLowerCase().startsWith("v=dmarc1")) ?? null;
+    const policy = dmarc ? /;\s*p=([a-z]+)/i.exec(dmarc)?.[1]?.toLowerCase() ?? null : null;
+    return { spf, dmarc, dmarcPolicy: policy };
+  });
+}

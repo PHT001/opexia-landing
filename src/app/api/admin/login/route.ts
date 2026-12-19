@@ -6,7 +6,20 @@ import {
   verifyPassword,
   verifyTotp,
 } from "@/lib/admin/credentials";
+import { audit, mutateDb } from "@/lib/admin/db";
 import { SESSION_COOKIE, createSessionToken, sessionCookieOptions } from "@/lib/admin/session";
+import { isStoreConfigured } from "@/lib/admin/store";
+
+/** Journal de connexion (meilleur effort : n'empêche jamais la connexion). */
+async function logLogin(kind: "ok" | "echec", ip: string) {
+  if (!isStoreConfigured()) return;
+  const masked = ip.includes(":") ? ip.split(":").slice(0, 3).join(":") + ":…" : ip.split(".").slice(0, 3).join(".") + ".…";
+  try {
+    await mutateDb((db) => audit(db, kind === "ok" ? "connexion" : "connexion_echec", `${kind === "ok" ? "Connexion réussie" : "Échec de connexion"} · ${masked}`));
+  } catch {
+    /* sans incidence */
+  }
+}
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -54,10 +67,12 @@ export async function POST(req: Request) {
   const codeOk = passOk ? verifyTotp(code) : (verifyTotp("000000"), false);
   if (!passOk || !codeOk) {
     console.warn("[admin] échec de connexion", { ip, at: new Date().toISOString() });
+    await logLogin("echec", ip);
     return respond({ error: GENERIC }, 401);
   }
 
   resetAttempts(ip);
+  await logLogin("ok", ip);
   const token = await createSessionToken();
   const res = await respond({ ok: true }, 200);
   res.cookies.set(SESSION_COOKIE, token, sessionCookieOptions);

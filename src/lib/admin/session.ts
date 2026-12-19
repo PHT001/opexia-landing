@@ -9,7 +9,7 @@
 export const SESSION_COOKIE = "__Host-opx_admin";
 export const SESSION_TTL_SECONDS = 8 * 60 * 60; // 8 h
 
-type SessionPayload = { sub: "admin"; iat: number; exp: number; v: 1 };
+export type SessionPayload = { sub: "admin"; iat: number; exp: number; v: 1 };
 
 const enc = new TextEncoder();
 
@@ -55,11 +55,16 @@ export async function createSessionToken(): Promise<string> {
 
 /** Vérifie signature (comparaison à temps constant via subtle.verify) + expiration. */
 export async function verifySessionToken(token: string | undefined | null): Promise<boolean> {
-  if (!token || token.length > 512) return false;
+  return (await readSessionToken(token)) !== null;
+}
+
+/** Comme verifySessionToken, mais renvoie le contenu (pour la révocation des sessions). */
+export async function readSessionToken(token: string | undefined | null): Promise<SessionPayload | null> {
+  if (!token || token.length > 512) return null;
   const secret = getSecret();
-  if (!secret) return false;
+  if (!secret) return null;
   const parts = token.split(".");
-  if (parts.length !== 2) return false;
+  if (parts.length !== 2) return null;
   const [body, sig] = parts;
   try {
     const key = await hmacKey(secret);
@@ -70,13 +75,14 @@ export async function verifySessionToken(token: string | undefined | null): Prom
       sigBytes as unknown as ArrayBuffer,
       enc.encode(body),
     );
-    if (!ok) return false;
+    if (!ok) return null;
     const payload = JSON.parse(new TextDecoder().decode(fromB64url(body))) as SessionPayload;
-    if (payload.sub !== "admin" || payload.v !== 1) return false;
+    if (payload.sub !== "admin" || payload.v !== 1) return null;
     const now = Math.floor(Date.now() / 1000);
-    return typeof payload.exp === "number" && payload.exp > now && payload.iat <= now + 60;
+    const valid = typeof payload.exp === "number" && payload.exp > now && payload.iat <= now + 60;
+    return valid ? payload : null;
   } catch {
-    return false;
+    return null;
   }
 }
 

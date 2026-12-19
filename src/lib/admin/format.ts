@@ -46,3 +46,17 @@ export function toneForMs(ms: number): Tone {
   if (ms > 1000) return "warn";
   return "ok";
 }
+
+export function euro(cents: number): string {
+  return (cents / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+}
+
+/** Centimes → saisie « 49,90 » */
+export function centsInput(cents: number): string {
+  return (cents / 100).toFixed(2).replace(".", ",");
+}
+
+export function fmtDay(iso: string): string {
+  if (!iso) return "—";
+  return new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+}
