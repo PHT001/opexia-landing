@@ -87,7 +87,7 @@ export async function setInvoiceStatus(_: ActionResult | null, fd: FormData): Pr
       }
       inv.status = status;
       inv.paidAt = status === "payee" ? today() : "";
-      audit(db, "facture", `${inv.number || "Brouillon"} → ${status}`);
+      audit(db, "facture", `Facture ${inv.number || "brouillon"} : ${{ brouillon: "brouillon", envoyee: "émise", payee: "payée", annulee: "annulée" }[status]}`);
     });
   });
 }

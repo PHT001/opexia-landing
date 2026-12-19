@@ -90,7 +90,7 @@ export default async function Overview() {
         </div>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-5 lg:gap-5">
+      <div className="grid items-start gap-4 lg:grid-cols-5 lg:gap-5">
         <Card title="Alertes" className="lg:col-span-3" pad={false} action={<Badge tone={alerts.length ? "bad" : "ok"}>{alerts.length || "RAS"}</Badge>}>
           {alerts.length ? (
             <ul className="divide-y divide-[var(--a-border)]">

@@ -65,7 +65,7 @@ export function AdminNav({ orientation = "vertical", badges = {} }: { orientatio
             : "text-[var(--a-text-2)] hover:bg-[var(--a-panel-2)] hover:text-[var(--a-text)]",
         ].join(" ")}
       >
-        <Icon size={16} aria-hidden />
+        <Icon size={16} className="shrink-0" aria-hidden />
         <span className="whitespace-nowrap">{label}</span>
         {b && b.n > 0 ? (
           <span
