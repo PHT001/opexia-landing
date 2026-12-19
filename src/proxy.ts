@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/admin/session";
 
 /* ───── Allowed origins for CSRF protection ───── */
 const ALLOWED_ORIGINS = new Set([
@@ -20,8 +21,56 @@ function isAllowedOrigin(origin: string | null): boolean {
   return false;
 }
 
-export function proxy(request: NextRequest) {
+function adminHeaders(res: NextResponse): NextResponse {
+  res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  res.headers.set("Cache-Control", "no-store, max-age=0");
+  return res;
+}
+
+/* ───── Espace admin (/admin, /api/admin) ───── */
+async function adminGuard(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
+  const isApi = pathname.startsWith("/api/admin");
+  const isLoginPage = pathname === "/admin/login";
+  const isLoginApi = pathname === "/api/admin/login" || pathname === "/api/admin/google";
+
+  if (isApi) {
+    if (!["GET", "POST"].includes(request.method)) {
+      return adminHeaders(NextResponse.json({ error: "Méthode non autorisée" }, { status: 405 }));
+    }
+    if (request.method === "POST") {
+      // CSRF : même origine uniquement (fonctionne sur la prod et les previews)
+      const origin = request.headers.get("origin");
+      if (!origin || origin !== request.nextUrl.origin) {
+        return adminHeaders(NextResponse.json({ error: "Origine non autorisée" }, { status: 403 }));
+      }
+      if (!request.headers.get("content-type")?.includes("application/json")) {
+        return adminHeaders(NextResponse.json({ error: "Content-Type invalide" }, { status: 415 }));
+      }
+    }
+  }
+
+  if (isLoginPage || isLoginApi) return adminHeaders(NextResponse.next());
+
+  const authed = await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
+  if (!authed) {
+    if (isApi) {
+      return adminHeaders(NextResponse.json({ error: "Non authentifié" }, { status: 401 }));
+    }
+    const url = request.nextUrl.clone();
+    url.pathname = "/admin/login";
+    url.search = "";
+    return adminHeaders(NextResponse.redirect(url));
+  }
+  return adminHeaders(NextResponse.next());
+}
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/api/admin")) {
+    return adminGuard(request);
+  }
 
   /* ───── API routes protection ───── */
   if (pathname.startsWith("/api/")) {
@@ -38,6 +87,7 @@ export function proxy(request: NextRequest) {
     const isWebhook =
       pathname === "/api/send-guide" ||
       pathname === "/api/cal-webhook" ||
+      pathname === "/api/stats/collect" ||
       pathname.startsWith("/api/bank/");
 
     // CSRF: validate Origin on all POST requests except webhooks
@@ -71,5 +121,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: "/api/:path*",
+  matcher: ["/api/:path*", "/admin", "/admin/:path*"],
 };
