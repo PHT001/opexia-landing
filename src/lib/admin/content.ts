@@ -131,7 +131,9 @@ async function deploymentFiles(deploymentId: string): Promise<Map<string, string
       else if (n.uid) out.set(p, n.uid);
     }
   };
-  const root = tree.length === 1 && tree[0].name === "src" && tree[0].type === "directory" ? tree[0].children ?? [] : tree;
+  // l'arbre contient « src » (sources envoyées) et parfois « out » (résultat de build)
+  const srcDir = tree.find((n) => n.name === "src" && n.type === "directory");
+  const root = srcDir ? srcDir.children ?? [] : tree;
   walk(root, "");
   return out;
 }
