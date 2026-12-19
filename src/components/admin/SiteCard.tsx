@@ -126,18 +126,19 @@ export function SiteCard({ site, status, index }: { site: ClientSite; status: Si
           />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-[15.5px] font-semibold tracking-tight">{site.name}</h2>
+          <h2 className="truncate text-[15.5px] font-semibold tracking-tight" title={site.name}>{site.name}</h2>
+          <p className="truncate text-[12px] text-[var(--a-text-3)]">{site.tagline}</p>
           <a
             href={`https://${site.domain}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-0.5 truncate text-[12.5px] text-[var(--a-text-3)] transition-colors hover:text-[var(--a-blue)]"
+            className="mt-0.5 inline-flex max-w-full items-center gap-0.5 text-[12.5px] text-[var(--a-text-2)] transition-colors hover:text-[var(--a-blue)]"
           >
-            {site.domain}
-            <ArrowUpRight size={12} aria-hidden />
+            <span className="truncate">{site.domain}</span>
+            <ArrowUpRight size={12} className="shrink-0" aria-hidden />
           </a>
         </div>
-        <div className="flex flex-col items-end gap-1">
+        <div className="shrink-0 self-start">
           {status.uptime.ok ? (
             <Pill tone={headTone2}>
               <span
@@ -150,7 +151,6 @@ export function SiteCard({ site, status, index }: { site: ClientSite; status: Si
           ) : (
             <Pill tone="bad">Hors ligne</Pill>
           )}
-          <span className="text-[11.5px] text-[var(--a-text-3)]">{site.tagline}</span>
         </div>
       </header>
 

@@ -14,7 +14,8 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
   return (
     <div className="flex min-h-dvh">
       {/* Barre latérale (desktop) */}
-      <aside className="sticky top-0 hidden h-dvh w-[236px] shrink-0 flex-col border-r border-[var(--a-border)] bg-[var(--a-panel)] px-3 py-5 lg:flex">
+      <aside className="hidden w-[236px] shrink-0 border-r border-[var(--a-border)] bg-[var(--a-panel)] lg:block">
+        <div className="sticky top-0 flex h-dvh flex-col px-3 py-5">
         <div className="mb-7 px-2.5">
           <BrandMark size={21} />
           <p className="mt-1 text-[11.5px] uppercase tracking-[0.08em] text-[var(--a-text-3)]">Agency · admin</p>
@@ -23,6 +24,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
         <div className="mt-auto space-y-0.5 border-t border-[var(--a-border)] pt-3">
           <ThemeToggle />
           <LogoutButton />
+        </div>
         </div>
       </aside>
 
