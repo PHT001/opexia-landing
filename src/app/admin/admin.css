@@ -1,0 +1,74 @@
+/* Espace admin OpexIA — thème isolé (n'affecte pas la landing) */
+.admin-root {
+  --a-bg: #f6f7f9;
+  --a-panel: #ffffff;
+  --a-panel-2: #f1f3f6;
+  --a-border: rgba(15, 23, 42, 0.08);
+  --a-border-strong: rgba(15, 23, 42, 0.14);
+  --a-text: #0b1220;
+  --a-text-2: #4b5565;
+  --a-text-3: #8a94a6;
+  --a-blue: #007aff;
+  --a-blue-soft: rgba(0, 122, 255, 0.1);
+  --a-green: #16a34a;
+  --a-green-soft: rgba(22, 163, 74, 0.1);
+  --a-amber: #d97706;
+  --a-amber-soft: rgba(217, 119, 6, 0.12);
+  --a-red: #dc2626;
+  --a-red-soft: rgba(220, 38, 38, 0.1);
+  --a-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  background: var(--a-bg);
+  color: var(--a-text);
+  min-height: 100dvh;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-admin-theme="dark"] .admin-root {
+  --a-bg: #0a0b0d;
+  --a-panel: #121417;
+  --a-panel-2: #181b20;
+  --a-border: rgba(255, 255, 255, 0.07);
+  --a-border-strong: rgba(255, 255, 255, 0.12);
+  --a-text: rgba(255, 255, 255, 0.94);
+  --a-text-2: rgba(255, 255, 255, 0.62);
+  --a-text-3: rgba(255, 255, 255, 0.38);
+  --a-blue: #3b93ff;
+  --a-blue-soft: rgba(59, 147, 255, 0.14);
+  --a-green: #34d399;
+  --a-green-soft: rgba(52, 211, 153, 0.12);
+  --a-amber: #fbbf24;
+  --a-amber-soft: rgba(251, 191, 36, 0.12);
+  --a-red: #f87171;
+  --a-red-soft: rgba(248, 113, 113, 0.12);
+  --a-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+@keyframes admin-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.admin-rise { animation: admin-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+@keyframes admin-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+  50% { box-shadow: 0 0 0 4px transparent; opacity: 0.85; }
+}
+.admin-dot { animation: admin-pulse 2.4s ease-in-out infinite; }
+
+@keyframes admin-spin { to { transform: rotate(360deg); } }
+.admin-spin { animation: admin-spin 0.8s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-rise, .admin-dot, .admin-spin { animation: none; }
+}
+
+.admin-root ::selection { background: var(--a-blue-soft); }
+.admin-root input:focus-visible,
+.admin-root button:focus-visible,
+.admin-root a:focus-visible {
+  outline: 2px solid var(--a-blue);
+  outline-offset: 2px;
+}
