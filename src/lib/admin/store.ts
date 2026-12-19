@@ -1,5 +1,5 @@
 import "server-only";
-import { BlobPreconditionFailedError, del, get, put } from "@vercel/blob";
+import { BlobPreconditionFailedError, del, put } from "@vercel/blob";
 
 /**
  * Stockage privé et durable de l'admin : Vercel Blob en accès « private »
@@ -27,11 +27,27 @@ export function isStoreConfigured(): boolean {
   return Boolean(process.env[TOKEN_ENV]);
 }
 
+/**
+ * Lecture directe à l'origine, sans aucun cache (ni CDN, ni mémoïsation Next.js :
+ * sinon une nouvelle tentative relirait l'ancienne version et l'ETag ne
+ * correspondrait jamais).
+ */
+async function originFetch(key: string): Promise<Response> {
+  const t = token();
+  const storeId = /^vercel_blob_rw_([A-Za-z0-9]+)_/.exec(t)?.[1];
+  if (!storeId) throw new StoreUnavailableError();
+  const url = `https://${storeId.toLowerCase()}.private.blob.vercel-storage.com/${key.split("/").map(encodeURIComponent).join("/")}?cache=0&n=${crypto.randomUUID()}`;
+  return fetch(url, { cache: "no-store", headers: { authorization: `Bearer ${t}` }, signal: AbortSignal.timeout(15_000) });
+}
+
 export async function readJson<T>(key: string): Promise<{ data: T | null; etag: string | null }> {
-  const res = await get(key, { access: "private", token: token(), useCache: false });
-  if (!res || res.statusCode !== 200) return { data: null, etag: null };
-  const text = await new Response(res.stream).text();
-  return { data: JSON.parse(text) as T, etag: res.blob.etag };
+  const res = await originFetch(key);
+  if (res.status === 404) return { data: null, etag: null };
+  if (!res.ok) throw new Error(`Lecture du stockage impossible (${res.status}).`);
+  const text = await res.text();
+  // ETag « faible » (W/…) renvoyé quand la réponse est compressée : même valeur
+  const etag = res.headers.get("etag")?.replace(/^W\//, "") ?? null;
+  return { data: JSON.parse(text) as T, etag };
 }
 
 export async function writeJson(key: string, data: unknown, etag: string | null): Promise<void> {
@@ -78,9 +94,9 @@ export async function putBinary(key: string, body: Buffer, contentType: string):
 }
 
 export async function readBinary(key: string): Promise<{ body: ReadableStream<Uint8Array>; contentType: string } | null> {
-  const res = await get(key, { access: "private", token: token(), useCache: false });
-  if (!res || res.statusCode !== 200) return null;
-  return { body: res.stream, contentType: res.blob.contentType };
+  const res = await originFetch(key);
+  if (!res.ok || !res.body) return null;
+  return { body: res.body, contentType: res.headers.get("content-type") || "application/octet-stream" };
 }
 
 export async function readBinaryBuffer(key: string): Promise<Buffer | null> {
