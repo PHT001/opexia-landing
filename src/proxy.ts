@@ -32,7 +32,7 @@ async function adminGuard(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
   const isApi = pathname.startsWith("/api/admin");
   const isLoginPage = pathname === "/admin/login";
-  const isLoginApi = pathname === "/api/admin/login";
+  const isLoginApi = pathname === "/api/admin/login" || pathname === "/api/admin/google";
 
   if (isApi) {
     if (!["GET", "POST"].includes(request.method)) {
