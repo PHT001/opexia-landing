@@ -4,6 +4,7 @@ import { ArrowDownLeft, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, F
 import { ExpenseButton, ExpenseDelete } from "@/components/admin/forms/ExpenseForms";
 import { Badge, Card, EmptyState, PageHeader, Stat, StoreMissing, Tabs } from "@/components/admin/kit/ui";
 import { btn } from "@/components/admin/kit/styles";
+import { VendorAvatar, VendorMark } from "@/components/admin/VendorAvatar";
 import { type Expense, loadDb, today } from "@/lib/admin/db";
 import { euro, fmtDay } from "@/lib/admin/format";
 import { isStoreConfigured } from "@/lib/admin/store";
@@ -50,7 +51,7 @@ function FlowChip({ f }: { f: Flow }) {
         borderColor: isIn ? "var(--a-green)" : "var(--a-red)",
       }}
     >
-      {isIn ? "+" : "−"}{money(f)} <span className="font-normal opacity-80">{f.label}</span>
+      <VendorMark name={f.label} />{isIn ? "+" : "−"}{money(f)} <span className="font-normal opacity-80">{f.label}</span>
     </Link>
   );
 }
@@ -186,7 +187,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                       </div>
                       <ul className="min-w-0 flex-1 space-y-1.5">
                         {list.map((f) => (
-                          <li key={f.key} className="flex items-center gap-2">
+                          <li key={f.key} className="flex items-center gap-2.5">
+                            <VendorAvatar name={f.label} kind={f.kind} />
                             <span className="min-w-0 flex-1">
                               <Link href={f.href} className="block truncate text-[13.5px] font-medium hover:underline">{f.label}</Link>
                               <span className="block truncate text-[12px] text-[var(--a-text-3)]">{f.detail}</span>
@@ -224,10 +226,11 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                 {expenses.map((e) => {
                   const ended = e.endDate && e.endDate < t;
                   return (
-                    <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 sm:flex-nowrap sm:px-5">
-                      <span className="min-w-0 flex-1 basis-full sm:basis-auto">
-                        <span className="flex items-center gap-2">
-                          <span className="truncate text-[14px] font-medium">{e.label}</span>
+                    <li key={e.id} className="grid grid-cols-[auto_1fr_auto_auto] items-center gap-x-3 gap-y-1 px-4 py-3 sm:flex sm:px-5">
+                      <VendorAvatar name={e.label} kind="out" />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span className="min-w-0 max-w-full break-words text-[14px] font-medium sm:truncate">{e.label}</span>
                           <Badge tone="muted">{CATEGORY_LABEL[e.category]}</Badge>
                           {ended ? <Badge tone="muted">Terminée</Badge> : null}
                         </span>
@@ -237,7 +240,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                       </span>
                       <span className="text-[14px] font-semibold tabular-nums text-[var(--a-red)]">−{money({ cents: e.amountCents, currency: e.currency })}</span>
                       <span className="text-[12px] text-[var(--a-text-3)]">{e.frequency === "mensuel" ? "/ mois" : e.frequency === "annuel" ? "/ an" : "une fois"}</span>
-                      <span className="ml-auto flex items-center gap-1 sm:ml-0">
+                      <span className="col-span-4 flex items-center justify-end gap-1 sm:col-span-1">
                         <ExpenseButton expense={e} today={t} />
                         <ExpenseDelete id={e.id} label={e.label} />
                       </span>

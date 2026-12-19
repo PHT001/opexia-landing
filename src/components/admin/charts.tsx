@@ -29,9 +29,9 @@ export function CashflowChart({ data }: { data: MonthPoint[] }) {
   return (
     <div className="relative">
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[var(--a-text-2)]">
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-[var(--a-green)]" />Revenus</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-[var(--a-red)]" />Dépenses</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-[var(--a-green)] opacity-45" />Teinte claire : mois à venir (prévu)</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-[var(--a-in)]" />Revenus</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-[var(--a-out)]" />Dépenses</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-[var(--a-in)] opacity-45" />Teinte claire : mois à venir (prévu)</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Revenus et dépenses par mois" onMouseLeave={() => setHover(null)}>
         {ticks.map((v) => (
@@ -54,8 +54,8 @@ export function CashflowChart({ data }: { data: MonthPoint[] }) {
           return (
             <g key={d.key}>
               {hover === i ? <rect x={L + slot * i + 2} y={T} width={slot - 4} height={plotH} rx={6} fill="var(--a-panel-2)" /> : null}
-              {bar(d.inEur, cx - bw - 1, "var(--a-green)")}
-              {bar(d.outEur, cx + 1, "var(--a-red)")}
+              {bar(d.inEur, cx - bw - 1, "var(--a-in)")}
+              {bar(d.outEur, cx + 1, "var(--a-out)")}
               <text x={cx} y={H - 9} textAnchor="middle" fontSize={10.5} fill={d.current ? "var(--a-text)" : "var(--a-text-3)"} fontWeight={d.current ? 600 : 400}>
                 {d.label}
               </text>

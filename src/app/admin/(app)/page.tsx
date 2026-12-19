@@ -18,6 +18,7 @@ import {
 import { CashflowChart, type MonthPoint } from "@/components/admin/charts";
 import { btn } from "@/components/admin/kit/styles";
 import { RefreshButton } from "@/components/admin/RefreshButton";
+import { VendorAvatar } from "@/components/admin/VendorAvatar";
 import { Badge, Card, EmptyState, PageHeader, Stat, StoreMissing, TONE } from "@/components/admin/kit/ui";
 import { CLIENT_SITES } from "@/lib/admin/clients";
 import { type Db, type ExpenseCategory, emptyDb, invoiceTotals, isOverdue, loadDb, monthlyRecurringCents, today } from "@/lib/admin/db";
@@ -27,8 +28,8 @@ import { isStoreConfigured } from "@/lib/admin/store";
 import { CATEGORY_LABEL, MONTHS_FR, MONTHS_SHORT, monthFlows, monthlyRecurringExpenses, rangeFlows, shiftMonth, totals, ym } from "@/lib/admin/treasury";
 
 const usdFmt = (c: number) => (c / 100).toLocaleString("fr-FR", { style: "currency", currency: "USD" });
-/** Ordre catégoriel fixe (palette validée, clair/sombre lisibles) */
-const CAT_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#6a4ce2", "#8a94a6"];
+/** Rampe ordonnée (liste triée par montant), définie en clair et en sombre dans admin.css */
+const CAT_COLORS = [1, 2, 3, 4, 5, 6].map((n) => `var(--a-cat-${n})`);
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 export const dynamic = "force-dynamic";
@@ -144,11 +145,11 @@ export default async function Overview() {
               {cats.map(([c, v], i) => (
                 <li key={c}>
                   <div className="mb-1 flex items-baseline justify-between gap-3 text-[13px]">
-                    <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: CAT_COLORS[i % CAT_COLORS.length] }} />{CATEGORY_LABEL[c]}</span>
+                    <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: CAT_COLORS[Math.min(i, CAT_COLORS.length - 1)] }} />{CATEGORY_LABEL[c]}</span>
                     <span className="tabular-nums"><span className="font-medium">{euro(v)}</span> <span className="text-[var(--a-text-3)]">· {Math.round((v / catTotal) * 100)} %</span></span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-[var(--a-panel-2)]">
-                    <div className="h-full rounded-full" style={{ width: `${Math.max(2, (v / catTotal) * 100)}%`, background: CAT_COLORS[i % CAT_COLORS.length] }} />
+                    <div className="h-full rounded-full" style={{ width: `${Math.max(2, (v / catTotal) * 100)}%`, background: CAT_COLORS[Math.min(i, CAT_COLORS.length - 1)] }} />
                   </div>
                 </li>
               ))}
@@ -164,9 +165,7 @@ export default async function Overview() {
               {upcoming.map((f) => (
                 <li key={f.key}>
                   <Link href={f.href} className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[var(--a-panel-2)] sm:px-5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ color: f.kind === "in" ? "var(--a-green)" : "var(--a-red)", background: f.kind === "in" ? "var(--a-green-soft)" : "var(--a-red-soft)" }}>
-                      {f.kind === "in" ? <ArrowDownLeft size={15} aria-hidden /> : <ArrowUpRight size={15} aria-hidden />}
-                    </span>
+                    <VendorAvatar name={f.label} kind={f.kind} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13.5px] font-medium">{f.label}</span>
                       <span className="block truncate text-[12px] text-[var(--a-text-3)]">{fmtDay(f.date)} · {f.detail}</span>
