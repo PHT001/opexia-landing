@@ -132,3 +132,10 @@ export const CLIENT_SITES: ClientSite[] = [
 export function getClient(slug: string): ClientSite | undefined {
   return CLIENT_SITES.find((c) => c.slug === slug);
 }
+
+/** Sites proposés pour les demandes reçues (Congrega exclu : confidentialité des patients). */
+export const REQUEST_SITES = [
+  { slug: "cedim", name: "CEDIM" },
+  { slug: "emajor", name: "E-Major" },
+  { slug: "opexia", name: "OpexIA (agence)" },
+];

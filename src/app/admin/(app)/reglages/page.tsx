@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CheckCircle2, Download, XCircle } from "lucide-react";
 import { ClearAuditButton, IssuerForm, RevokeSessionsButton } from "@/components/admin/forms/SettingsForms";
-import { btn } from "@/components/admin/kit/forms";
+import { btn } from "@/components/admin/kit/styles";
 import { Badge, Card, PageHeader, StoreMissing } from "@/components/admin/kit/ui";
 import { publishEnabled } from "@/lib/admin/content";
 import { loadDb } from "@/lib/admin/db";

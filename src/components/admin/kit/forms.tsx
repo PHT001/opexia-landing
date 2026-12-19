@@ -7,19 +7,9 @@ import { useFormStatus } from "react-dom";
 export type ActionResult = { ok: true; message?: string; at: number } | { ok: false; error: string; at: number };
 export type FormAction = (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>;
 
-export const inputCls =
-  "w-full rounded-lg border border-[var(--a-border)] bg-[var(--a-panel-2)] px-3 py-2 text-[14px] text-[var(--a-text)] outline-none transition-colors placeholder:text-[var(--a-text-3)] focus:border-[var(--a-blue)] focus:bg-[var(--a-panel)]";
+import { btn, inputCls } from "./styles";
 
-export const btn = {
-  primary:
-    "inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--a-blue)] px-3.5 py-2 text-[13.5px] font-medium text-white shadow-sm transition hover:brightness-110 disabled:opacity-60",
-  ghost:
-    "inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--a-border-strong)] bg-[var(--a-panel)] px-3 py-1.5 text-[13px] font-medium text-[var(--a-text)] transition-colors hover:bg-[var(--a-panel-2)] disabled:opacity-60",
-  subtle:
-    "inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-[12.5px] font-medium text-[var(--a-text-2)] transition-colors hover:bg-[var(--a-panel-2)] hover:text-[var(--a-text)] disabled:opacity-60",
-  danger:
-    "inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-[12.5px] font-medium text-[var(--a-red)] transition-colors hover:bg-[var(--a-red-soft)] disabled:opacity-60",
-};
+export { btn, inputCls };
 
 export function SubmitButton({ children, className = btn.primary, pendingLabel = "Enregistrement…" }: { children: React.ReactNode; className?: string; pendingLabel?: string }) {
   const { pending } = useFormStatus();

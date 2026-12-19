@@ -1,15 +1,11 @@
 "use client";
 
 import { deleteRequest, requestToTask, saveRequest, setRequestStatus } from "@/lib/admin/actions/requests";
+import { REQUEST_SITES } from "@/lib/admin/clients";
 import type { InboundRequest } from "@/lib/admin/db";
 import { ActionForm, DialogButton, Field, FormActions, InlineAction, btn, inputCls } from "../kit/forms";
 
 type Opt = { id: string; name: string };
-export const REQUEST_SITES = [
-  { slug: "cedim", name: "CEDIM" },
-  { slug: "emajor", name: "E-Major" },
-  { slug: "opexia", name: "OpexIA (agence)" },
-];
 
 export function RequestButton({ req, clients, today }: { req?: InboundRequest; clients: Opt[]; today: string }) {
   return (
