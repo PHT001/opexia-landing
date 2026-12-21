@@ -163,7 +163,7 @@ export default function SectorChat() {
           {/* Chat header bar */}
           <div className="flex items-center gap-3 px-5 py-3.5 border-b border-gray-100 bg-[#FAFAFA]">
             <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0">
-              <Image src="/images/logobleu.png" alt="OpexIA" width={36} height={36} className="h-full w-full object-cover" />
+              <Image src="/icon.png" alt="OpexIA" width={36} height={36} className="h-full w-full object-cover" />
             </div>
             <div>
               <p className="text-sm font-semibold text-[#111]">OpexIA</p>

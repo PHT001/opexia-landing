@@ -9,7 +9,7 @@ const organizationSchema = {
   url: SITE_URL,
   logo: {
     "@type": "ImageObject",
-    url: `${SITE_URL}/images/logobleu.png`,
+    url: `${SITE_URL}/icon.png`,
     width: 200,
     height: 200,
   },
